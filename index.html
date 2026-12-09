@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AR Human Anatomy Viewer — Venkatesh (505)</title>
+    <meta name="description" content="AR Human Anatomy Viewer using MediaPipe Pose & Hand Landmarkers and Three.js 3D Skeleton Visualization.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./style.css">
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+<body>
+    <!-- Top Medical Navigation Header -->
+    <header class="top-nav">
+        <div class="nav-brand" id="nav-brand-home" role="button" tabindex="0">
+            <div class="brand-icon" aria-hidden="true">
+                <svg viewBox="0 0 36 36" fill="none">
+                    <rect x="2" y="2" width="32" height="32" rx="8" stroke="currentColor" stroke-width="1.6"/>
+                    <circle cx="18" cy="10" r="3" stroke="currentColor" stroke-width="1.8"/>
+                    <path d="M18 13v11M11 16h14M13 21h10M15 24l-2 6M21 24l2 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <div class="brand-text">
+                <span class="brand-title">AR HUMAN ANATOMY VIEWER</span>
+                <span class="brand-subtitle">VENKATESH · REG NO: 505</span>
+            </div>
+        </div>
+
+        <nav class="nav-tabs" aria-label="Main navigation">
+            <button class="nav-tab active" data-nav="home">Home</button>
+            <button class="nav-tab" data-nav="live-camera">Live Camera</button>
+            <button class="nav-tab" data-nav="ar-hand">Hand Scanning</button>
+            <button class="nav-tab" data-nav="ar-body">Body Scanning</button>
+            <button class="nav-tab" data-nav="anatomy-3d">3D Skeleton</button>
+            <button class="nav-tab" data-nav="about">About Project</button>
+        </nav>
+
+        <div class="nav-status">
+            <span class="status-pill status-pill-muted" id="camera-status-pill" title="Webcam &amp; Tracking Status">
+                <span class="status-dot"></span>
+                <span id="camera-status-text">Camera Off</span>
+            </span>
+        </div>
+    </header>
+
+    <!-- PAGE 1: HOME PAGE -->
+    <main id="view-home" class="home-view">
+        <section class="hero-section">
+            <div class="hero-content">
+                <div class="hero-eyebrow">
+                    <span class="pulse-indicator"></span>
+                    COLLEGE MINI PROJECT · MEDIAPIPE · THREE.JS · WEB AR
+                </div>
+                <h1 class="hero-title">AR HUMAN ANATOMY VIEWER</h1>
+                <p class="hero-description">
+                    An interactive augmented-reality anatomy learning application. Turn on your webcam to detect
+                    your <strong>hand</strong> or <strong>full body</strong> landmarks in real time and overlay an aligned
+                    <strong>3D educational human skeleton model</strong> that follows your movements.
+                </p>
+
+                <div class="student-banner">
+                    <div class="student-chip"><span>Developed by:</span> <strong>VENKATESH</strong></div>
+                    <div class="student-chip"><span>Register Number:</span> <strong>505</strong></div>
+                    <div class="student-chip"><span>Project:</span> <strong>AR Human Anatomy Viewer</strong></div>
+                </div>
+
+                <div class="hero-actions">
+                    <button id="btn-home-start-scan" class="btn btn-primary btn-lg">
+                        Start Scanning
+                    </button>
+                    <button id="btn-home-hand-scan" class="btn btn-secondary btn-lg">
+                        Hand Scanning
+                    </button>
+                    <button id="btn-home-body-scan" class="btn btn-outline btn-lg">
+                        Full Body Scanning
+                    </button>
+                </div>
+
+                <div class="hero-metrics">
+                    <div class="metric-card">
+                        <span class="metric-value">33</span>
+                        <span class="metric-label">Body Pose Landmarks</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-value">21</span>
+                        <span class="metric-label">Hand Joint Landmarks</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-value">13+</span>
+                        <span class="metric-label">Core Skeletal Bones</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-value">360°</span>
+                        <span class="metric-label">3D Three.js Viewer</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-visual">
+                <div class="diagnostic-card">
+                    <div class="diagnostic-header">
+                        <span class="diagnostic-title">REAL-TIME AR TRACKING PIPELINE</span>
+                        <span class="diagnostic-badge">GITHUB PAGES READY</span>
+                    </div>
+                    <div class="pipeline-list">
+                        <div class="pipeline-item">
+                            <div class="pipeline-step">01</div>
+                            <div>
+                                <h3>Live Camera Capture</h3>
+                                <p>Requests webcam permission via WebRTC with clear error handling and live status.</p>
+                            </div>
+                        </div>
+                        <div class="pipeline-item">
+                            <div class="pipeline-step">02</div>
+                            <div>
+                                <h3>MediaPipe Pose &amp; Hand Landmarkers</h3>
+                                <p>Detects head, shoulders, elbows, wrists, hips, knees, ankles, and 21 hand joints.</p>
+                            </div>
+                        </div>
+                        <div class="pipeline-item">
+                            <div class="pipeline-step">03</div>
+                            <div>
+                                <h3>3D Educational Skeleton Overlay</h3>
+                                <p>Three.js aligns cranium, spine, rib cage, limbs, and hand bones to your movements.</p>
+                            </div>
+                        </div>
+                        <div class="pipeline-item">
+                            <div class="pipeline-step">04</div>
+                            <div>
+                                <h3>Interactive 3D Osteology Atlas</h3>
+                                <p>Rotate 360°, zoom, reset view, and click any bone to study its anatomical profile.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Home About Preview -->
+        <section class="about-section">
+            <div class="section-header">
+                <span class="section-kicker">ABOUT PROJECT</span>
+                <h2>Real-Time Skeletal Visualization in Your Browser</h2>
+                <p>
+                    Note: A standard webcam cannot see real bones inside the human body. This application uses MediaPipe
+                    computer vision landmarks to align an estimated educational 3D skeleton model for interactive learning.
+                </p>
+            </div>
+
+            <div class="about-grid">
+                <article class="about-card">
+                    <div class="about-icon">01</div>
+                    <h3>Live Camera Scanning</h3>
+                    <p>Start and stop the webcam cleanly with multi-camera support, mirror toggle, and permission diagnostics.</p>
+                </article>
+                <article class="about-card">
+                    <div class="about-icon">02</div>
+                    <h3>Hand Anatomy Scanning</h3>
+                    <p>Tracks 21 hand landmarks to display 3D carpals, metacarpals, and phalanges with zoom &amp; rotate controls.</p>
+                </article>
+                <article class="about-card">
+                    <div class="about-icon">03</div>
+                    <h3>Full Body Scanning</h3>
+                    <p>Tracks upper and lower limbs, torso, and head to align the 3D skeleton overlay with your posture.</p>
+                </article>
+                <article class="about-card">
+                    <div class="about-icon">04</div>
+                    <h3>3D Skeleton Viewer</h3>
+                    <p>Explore 13 core bones and hand osteology in 3D with click-to-inspect bone names and medical notes.</p>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <!-- PAGES 2, 3, 4, 5: UNIFIED INTERACTIVE WORKSPACE -->
+    <main id="view-workspace" class="workspace-view hidden">
+        <div class="workspace-grid">
+
+            <!-- LEFT / PRIMARY STAGE -->
+            <section class="stage-column">
+
+                <!-- PAGES 2, 3, 4: AR CAMERA + HAND + BODY SCANNING STAGE -->
+                <div id="stage-ar" class="stage-panel">
+                    <div class="panel-toolbar ar-toolbar">
+                        <div class="toolbar-group">
+                            <button id="btn-start-camera" class="btn btn-primary btn-sm">Start Camera</button>
+                            <button id="btn-stop-camera" class="btn btn-danger btn-sm" disabled>Stop Camera</button>
+                            <select id="camera-select" class="control-select" aria-label="Select webcam device" disabled>
+                                <option value="">Default Camera</option>
+                            </select>
+                        </div>
+
+                        <div class="toolbar-group">
+                            <div class="segmented-control" role="group" aria-label="Tracking Mode">
+                                <button class="seg-btn active" data-track-mode="both">Live Camera (Both)</button>
+                                <button class="seg-btn" data-track-mode="hand">Hand Scan</button>
+                                <button class="seg-btn" data-track-mode="body">Full Body Scan</button>
+                            </div>
+                        </div>
+
+                        <div class="toolbar-group toolbar-toggles">
+                            <label class="toggle-chip">
+                                <input type="checkbox" id="toggle-mirror" checked>
+                                <span>Mirror</span>
+                            </label>
+                            <label class="toggle-chip">
+                                <input type="checkbox" id="toggle-3d-overlay" checked>
+                                <span>3D Skeleton</span>
+                            </label>
+                            <label class="toggle-chip">
+                                <input type="checkbox" id="toggle-2d-landmarks">
+                                <span>Joint Guides</span>
+                            </label>
+                            <label class="range-chip" title="3D Skeleton Opacity">
+                                <span>Opacity</span>
+                                <input type="range" id="ar-opacity" min="0.2" max="1" step="0.05" value="0.92">
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Camera Permission / Hardware Error Banner -->
+                    <div id="camera-error-banner" class="alert-banner alert-error hidden" role="alert">
+                        <div class="alert-content">
+                            <strong id="camera-error-title">Camera Access Error</strong>
+                            <p id="camera-error-message"></p>
+                        </div>
+                        <button id="btn-retry-camera" class="btn btn-sm btn-outline">Retry</button>
+                    </div>
+
+                    <!-- Real MediaPipe Model Loading Indicator -->
+                    <div id="model-status-banner" class="alert-banner alert-info hidden" role="status">
+                        <div class="spinner-sm" aria-hidden="true"></div>
+                        <span id="model-status-message">Loading MediaPipe tracking models...</span>
+                    </div>
+
+                    <!-- Live Video + Aligned 3D Skeleton Viewport -->
+                    <div id="ar-viewport" class="viewport-box">
+                        <video id="webcam-video" autoplay playsinline muted></video>
+                        <canvas id="ar-three-canvas"></canvas>
+                        <canvas id="ar-debug-canvas"></canvas>
+
+                        <!-- Standby Overlay when Camera is Stopped -->
+                        <div id="ar-standby" class="standby-overlay">
+                            <div class="standby-card">
+                                <div class="standby-icon">
+                                    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                                        <circle cx="12" cy="13" r="4"/>
+                                    </svg>
+                                </div>
+                                <h3>Webcam Ready for AR Anatomy Tracking</h3>
+                                <p>
+                                    Click <strong>Start Camera</strong> to grant webcam permission. MediaPipe will detect your
+                                    body or hand landmarks and align an estimated 3D educational skeleton over your movements.
+                                </p>
+                                <div class="standby-tips">
+                                    <span>• Full Body: stand 1.5–2.5 m from camera</span>
+                                    <span>• Hand Scan: hold palm 30–60 cm from lens</span>
+                                </div>
+                                <button id="btn-standby-start" class="btn btn-primary">Start Camera</button>
+                            </div>
+                        </div>
+
+                        <!-- Live Telemetry HUD (real values only) -->
+                        <div id="ar-hud" class="ar-hud hidden">
+                            <div class="hud-row">
+                                <span class="hud-badge" id="hud-mode-badge">BODY + HAND</span>
+                                <span class="hud-metric" id="hud-fps">0 FPS</span>
+                                <span class="hud-metric" id="hud-pose-count">Pose: 0/33</span>
+                                <span class="hud-metric" id="hud-hand-count">Hands: 0</span>
+                            </div>
+                            <div class="hud-alignment" id="hud-alignment-status">
+                                Waiting for landmark detection...
+                            </div>
+                        </div>
+
+                        <!-- Currently Selected Bone Indicator -->
+                        <div id="ar-bone-pill" class="ar-bone-pill hidden">
+                            Highlighting: <strong id="ar-bone-pill-name">Skull</strong>
+                        </div>
+                    </div>
+
+                    <p class="educational-note">
+                        <strong>Educational AR Overlay:</strong> Displays an estimated 3D skeleton model aligned to detected MediaPipe landmarks (not internal medical X-ray imaging).
+                    </p>
+
+                    <!-- PAGE 3 EXTRA: Hand Telemetry + Hand Bone Names + Interactive 3D Hand Controls -->
+                    <div id="hand-telemetry-card" class="hand-telemetry-card hidden">
+                        <div class="hand-telemetry-header">
+                            <div>
+                                <h4>Hand Osteology &amp; Landmark Telemetry</h4>
+                                <span id="hand-detected-summary" class="muted-text">Show one or both hands 30–60 cm from the webcam</span>
+                            </div>
+                            <div class="hand-bone-chips">
+                                <button class="chip-btn" data-bone-id="carpals">Carpals</button>
+                                <button class="chip-btn" data-bone-id="metacarpals">Metacarpals</button>
+                                <button class="chip-btn" data-bone-id="proximal-phalanges">Proximal Phalanges</button>
+                                <button class="chip-btn" data-bone-id="middle-phalanges">Middle Phalanges</button>
+                                <button class="chip-btn" data-bone-id="distal-phalanges">Distal Phalanges</button>
+                            </div>
+                        </div>
+                        <div id="hand-fingers-grid" class="hand-fingers-grid">
+                            <div class="finger-stat"><span>Thumb</span><strong id="finger-thumb">—</strong></div>
+                            <div class="finger-stat"><span>Index</span><strong id="finger-index">—</strong></div>
+                            <div class="finger-stat"><span>Middle</span><strong id="finger-middle">—</strong></div>
+                            <div class="finger-stat"><span>Ring</span><strong id="finger-ring">—</strong></div>
+                            <div class="finger-stat"><span>Pinky</span><strong id="finger-pinky">—</strong></div>
+                        </div>
+                        <div class="hand-3d-footer">
+                            <span class="muted-text">Want to rotate &amp; zoom the 3D Hand Skeleton model?</span>
+                            <button id="btn-open-3d-hand" class="btn btn-sm btn-secondary">
+                                Open 3D Hand Model (Rotate &amp; Zoom)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PAGE 5: 3D SKELETON VIEWER STAGE -->
+                <div id="stage-3d" class="stage-panel hidden">
+                    <div class="panel-toolbar anatomy-toolbar">
+                        <div class="toolbar-group">
+                            <div class="segmented-control" role="group" aria-label="3D Model Type">
+                                <button class="seg-btn active" data-model-type="body">Full Skeleton</button>
+                                <button class="seg-btn" data-model-type="hand">3D Hand Model</button>
+                            </div>
+                        </div>
+
+                        <div class="toolbar-group">
+                            <button id="btn-3d-zoom-in" class="btn btn-outline btn-sm" title="Zoom In">Zoom +</button>
+                            <button id="btn-3d-zoom-out" class="btn btn-outline btn-sm" title="Zoom Out">Zoom -</button>
+                            <button id="btn-3d-reset" class="btn btn-outline btn-sm" title="Reset Camera">Reset View</button>
+                            <label class="toggle-chip">
+                                <input type="checkbox" id="toggle-3d-autorotate">
+                                <span>360° Rotate</span>
+                            </label>
+                            <label class="toggle-chip">
+                                <input type="checkbox" id="toggle-3d-xray">
+                                <span>X-Ray</span>
+                            </label>
+                        </div>
+
+                        <div class="toolbar-group preset-group">
+                            <button class="preset-btn active" data-preset="full">Full Body</button>
+                            <button class="preset-btn" data-preset="thorax">Skull &amp; Thorax</button>
+                            <button class="preset-btn" data-preset="upper">Upper Limb</button>
+                            <button class="preset-btn" data-preset="lower">Lower Limb</button>
+                        </div>
+                    </div>
+
+                    <div id="anatomy-3d-viewport" class="viewport-box viewport-3d">
+                        <canvas id="anatomy-3d-canvas"></canvas>
+
+                        <!-- Floating 3D-tracked Bone Callout -->
+                        <div id="bone-3d-callout" class="bone-callout hidden">
+                            <span class="callout-name" id="callout-bone-name">Skull</span>
+                            <span class="callout-latin" id="callout-bone-latin">Cranium &amp; Mandible</span>
+                        </div>
+
+                        <div class="viewport-hint">
+                            Drag for 360° rotation · Scroll or Zoom +/- to zoom · Click any bone to inspect
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT SIDEBAR: ANATOMY INFORMATION PANEL -->
+            <aside id="info-panel" class="info-panel" aria-label="Anatomical Information Panel">
+                <div class="info-panel-header">
+                    <div>
+                        <span class="section-kicker">ANATOMY INFORMATION</span>
+                        <h2>Skeletal Reference</h2>
+                    </div>
+                    <span class="count-badge" id="bone-count-badge">19 Bones</span>
+                </div>
+
+                <div class="info-filter-row">
+                    <div class="segmented-control segmented-sm" role="group" aria-label="Bone Category Filter">
+                        <button class="seg-btn active" data-bone-filter="core">Body (13)</button>
+                        <button class="seg-btn" data-bone-filter="hand">Hand (5)</button>
+                        <button class="seg-btn" data-bone-filter="all">All</button>
+                    </div>
+                    <input type="search" id="bone-search" class="search-input" placeholder="Search bone (e.g. Femur, Clavicle)..." aria-label="Search bones">
+                </div>
+
+                <div id="bone-list" class="bone-list" role="listbox" aria-label="Selectable bones"></div>
+
+                <div id="bone-detail-card" class="bone-detail-card">
+                    <div class="detail-top">
+                        <div>
+                            <span class="detail-region" id="detail-region">AXIAL SKELETON</span>
+                            <h3 id="detail-name">Skull</h3>
+                            <p class="detail-latin" id="detail-latin">Cranium &amp; Mandible</p>
+                        </div>
+                        <button id="btn-focus-bone" class="btn btn-sm btn-primary" title="Highlight &amp; Focus in 3D">
+                            View in 3D
+                        </button>
+                    </div>
+
+                    <div class="detail-stats">
+                        <div class="stat-box">
+                            <span class="stat-label">Count</span>
+                            <strong id="detail-count">22</strong>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">Avg Size</span>
+                            <strong id="detail-size">~21 cm</strong>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">Landmarks</span>
+                            <strong id="detail-landmarks">7 pts</strong>
+                        </div>
+                    </div>
+
+                    <div class="detail-section">
+                        <h4>Anatomy Overview</h4>
+                        <p id="detail-summary"></p>
+                    </div>
+
+                    <div class="detail-section">
+                        <h4>Physiological Function</h4>
+                        <p id="detail-role"></p>
+                    </div>
+
+                    <div class="detail-section">
+                        <h4>Key Articulations</h4>
+                        <div id="detail-articulations" class="articulation-tags"></div>
+                    </div>
+
+                    <div class="detail-clinical">
+                        <strong>Clinical Insight:</strong>
+                        <span id="detail-clinical-fact"></span>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- PAGE 6: ABOUT PROJECT -->
+    <main id="view-about" class="home-view hidden">
+        <section class="about-page-hero">
+            <span class="section-kicker">PAGE 6 · PROJECT DOCUMENTATION</span>
+            <h1>About AR Human Anatomy Viewer</h1>
+            <p class="hero-description">
+                A browser-based Augmented Reality osteology learning platform designed to help students visualize human
+                skeletal structures in real time using standard webcams, computer vision, and interactive 3D graphics.
+            </p>
+
+            <div class="student-profile-grid">
+                <div class="profile-item"><span>Project Name</span><strong>AR Human Anatomy Viewer</strong></div>
+                <div class="profile-item"><span>Student Name</span><strong>Venkatesh</strong></div>
+                <div class="profile-item"><span>Register Number</span><strong>505</strong></div>
+                <div class="profile-item"><span>Project Type</span><strong>Mini Project</strong></div>
+            </div>
+        </section>
+
+        <section class="about-grid" style="margin-top: 28px;">
+            <article class="about-card">
+                <div class="about-icon">01</div>
+                <h3>Project Objective</h3>
+                <p>
+                    Provide an accessible, zero-install educational AR viewer where students can stand in front of a
+                    camera, see a 3D human or hand skeleton aligned to their movements, and study individual bones.
+                </p>
+            </article>
+            <article class="about-card">
+                <div class="about-icon">02</div>
+                <h3>Technologies Used</h3>
+                <p>
+                    HTML5, CSS3, ES6 JavaScript, MediaPipe Pose Landmarker (33 body joints), MediaPipe Hand Landmarker
+                    (21 hand joints), Three.js WebGL 3D rendering, and GitHub Pages static deployment.
+                </p>
+            </article>
+            <article class="about-card">
+                <div class="about-icon">03</div>
+                <h3>Working Process</h3>
+                <p>
+                    WebRTC captures local video frames in the browser; MediaPipe extracts 3D normalized landmarks; Three.js
+                    computes bone positions, lengths, and quaternion orientations to render the aligned skeleton at 30+ FPS.
+                </p>
+            </article>
+            <article class="about-card">
+                <div class="about-icon">04</div>
+                <h3>Important Technical Note</h3>
+                <p>
+                    A normal webcam cannot see real bones inside the human body. This tool renders an estimated educational
+                    3D skeleton overlay based on surface pose/hand tracking—distinct from clinical X-ray or MRI imaging.
+                </p>
+            </article>
+        </section>
+    </main>
+
+    <script type="module" src="./script.js"></script>
+</body>
+</html>
